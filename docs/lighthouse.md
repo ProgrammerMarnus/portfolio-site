@@ -12,6 +12,7 @@ Lighthouse CLI, mobile emulation (default preset). Target from the brief:
 | `/`       | 100           | 100 |
 | `/projects` | 100         | 100 |
 | `/contact` | 100 (was 96) | 100 |
+| `/projects/capstone` | 100 (was 96) | 100 |
 
 ## Method
 
@@ -32,6 +33,13 @@ background). Fixed by moving all small-print/caption text from
 `admin/page.tsx`, `projects/capstone/page.tsx` and `skills/page.tsx`
 (same class of element on pages not yet audited — fixed for consistency).
 Re-run: 100.
+
+The first capstone run scored 96: the only failing audit was
+`link-in-text-block` — the inline link to the RLS evidence was
+distinguished by colour only. Fixed by adding an underline
+(`underline underline-offset-4`). Re-run: 100. The case-study
+screenshots were also moved from `<img>` to `next/image` `<Image>` in
+the same pass (lint warnings; proper sizing and lazy loading).
 
 ## SEO work in the same week
 
