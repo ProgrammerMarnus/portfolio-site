@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Case study",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const shot =
-  "mt-4 w-full rounded-lg border border-neutral-800 bg-neutral-950";
+  "mt-4 h-auto w-full rounded-lg border border-neutral-800 bg-neutral-950";
 
 const linkBtn =
   "rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-emerald-400 bg-emerald-500";
@@ -122,9 +123,11 @@ export default function CaseStudy() {
         <h2 className="text-xl font-semibold">Screenshots</h2>
 
         <figure className="m-0">
-          <img
+          <Image
             src="/case-study/home-viewport.png"
             alt="Screenshot of the site's homepage: a dark hero section with my name, role and buttons to the projects and contact pages."
+            width={1440}
+            height={900}
             className={shot}
           />
           <figcaption className="mt-2 font-mono text-xs text-neutral-400">
@@ -133,9 +136,11 @@ export default function CaseStudy() {
         </figure>
 
         <figure className="m-0">
-          <img
+          <Image
             src="/case-study/admin-dashboard.png"
             alt="Screenshot of the signed-in admin page showing an add-project form and one project entry with edit and delete buttons."
+            width={1440}
+            height={1051}
             className={shot}
           />
           <figcaption className="mt-2 font-mono text-xs text-neutral-400">
@@ -145,9 +150,11 @@ export default function CaseStudy() {
 
         <div className="sm:flex sm:gap-4">
           <figure className="m-0 sm:w-1/2">
-            <img
+            <Image
               src="/case-study/projects-desktop.png"
               alt="Screenshot of the projects page on desktop showing the capstone card and a project entry."
+              width={1440}
+              height={900}
               className={shot}
             />
             <figcaption className="mt-2 font-mono text-xs text-neutral-400">
@@ -155,9 +162,11 @@ export default function CaseStudy() {
             </figcaption>
           </figure>
           <figure className="m-0 mt-4 sm:mt-0 sm:w-1/2">
-            <img
+            <Image
               src="/case-study/projects-mobile.png"
               alt="Screenshot of the projects page on a narrow phone-sized viewport, with the same content reflowed into one column."
+              width={375}
+              height={812}
               className={shot}
             />
             <figcaption className="mt-2 font-mono text-xs text-neutral-400">
@@ -230,7 +239,7 @@ export default function CaseStudy() {
             href="https://github.com/ProgrammerMarnus/portfolio-site/blob/main/docs/rls-evidence.md"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-400 hover:text-emerald-300"
+            className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300"
           >
             docs/rls-evidence.md ↗
           </a>
