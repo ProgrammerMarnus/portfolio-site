@@ -30,7 +30,7 @@ export default function Skills() {
             className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
           >
             <span>{skill.name}</span>
-            <span className="font-mono text-xs text-neutral-500">
+            <span className="font-mono text-xs text-neutral-400">
               evidence: {skill.evidence}
             </span>
           </li>

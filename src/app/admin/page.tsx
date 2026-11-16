@@ -334,7 +334,7 @@ export default function AdminPage() {
             className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-neutral-800 bg-neutral-950 p-4"
           >
             <div>
-              <p className="font-mono text-xs text-neutral-500">
+              <p className="font-mono text-xs text-neutral-400">
                 order {p.sort_order}
               </p>
               <h3 className="font-semibold">{p.title}</h3>

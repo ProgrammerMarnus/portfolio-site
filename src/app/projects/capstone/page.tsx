@@ -127,7 +127,7 @@ export default function CaseStudy() {
             alt="Screenshot of the site's homepage: a dark hero section with my name, role and buttons to the projects and contact pages."
             className={shot}
           />
-          <figcaption className="mt-2 font-mono text-xs text-neutral-500">
+          <figcaption className="mt-2 font-mono text-xs text-neutral-400">
             Homepage — the 30-second version of me.
           </figcaption>
         </figure>
@@ -138,7 +138,7 @@ export default function CaseStudy() {
             alt="Screenshot of the signed-in admin page showing an add-project form and one project entry with edit and delete buttons."
             className={shot}
           />
-          <figcaption className="mt-2 font-mono text-xs text-neutral-500">
+          <figcaption className="mt-2 font-mono text-xs text-neutral-400">
             /admin — authenticated, writing to Supabase as my account.
           </figcaption>
         </figure>
@@ -150,7 +150,7 @@ export default function CaseStudy() {
               alt="Screenshot of the projects page on desktop showing the capstone card and a project entry."
               className={shot}
             />
-            <figcaption className="mt-2 font-mono text-xs text-neutral-500">
+            <figcaption className="mt-2 font-mono text-xs text-neutral-400">
               /projects desktop.
             </figcaption>
           </figure>
@@ -160,7 +160,7 @@ export default function CaseStudy() {
               alt="Screenshot of the projects page on a narrow phone-sized viewport, with the same content reflowed into one column."
               className={shot}
             />
-            <figcaption className="mt-2 font-mono text-xs text-neutral-500">
+            <figcaption className="mt-2 font-mono text-xs text-neutral-400">
               /projects mobile — same component, no media-query heroics.
             </figcaption>
           </figure>

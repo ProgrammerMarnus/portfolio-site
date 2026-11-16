@@ -156,7 +156,7 @@ export default function ContactForm() {
           onChange={(e) => setMessage(e.target.value)}
           className={inputClass}
         />
-        <p className="mt-1 text-xs text-neutral-500">10–5000 characters.</p>
+        <p className="mt-1 text-xs text-neutral-400">10–5000 characters.</p>
       </div>
       {status === "error" && errorText && (
         <p className="text-sm text-red-400" role="alert">
