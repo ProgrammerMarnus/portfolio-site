@@ -82,7 +82,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-neutral-800">
           <div className="mx-auto flex max-w-3xl flex-wrap gap-4 px-4 py-6 text-sm text-neutral-400">
             <span>© 2026 Marnus</span>
-            {/* TODO(W36): replace with the real LinkedIn profile URL once created */}
             <a
               href="https://github.com/ProgrammerMarnus"
               target="_blank"
@@ -92,7 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               GitHub
             </a>
             <a
-              href="https://www.linkedin.com/"
+              href="https://www.linkedin.com/in/marnus-du-toit-095806362/"
               target="_blank"
               rel="noreferrer"
               className="hover:text-white"
