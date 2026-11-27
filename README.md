@@ -80,7 +80,6 @@ A 3-minute video walkthrough of the live site is part of the final submission (W
 - No component tests yet: unit tests cover the contact-form rules only; the React pages are checked by lint, typecheck, build and manual/Lighthouse runs.
 - No email notification for new contact messages — they are read in the `/admin` inbox.
 - Dark theme only (no light-mode toggle).
-- `0005_hide_owner_id.sql` (hiding `owner_id` from anonymous readers) is applied only after this version is deployed; its test is listed at the end of [docs/rls-evidence.md](docs/rls-evidence.md).
 - The site lives on a `vercel.app` URL, not a custom domain.
 
 ## AI disclosure

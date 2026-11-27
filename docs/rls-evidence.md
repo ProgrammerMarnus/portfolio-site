@@ -133,11 +133,15 @@ back):
 Cleanup: the 3 rate-limit test messages were deleted afterwards; no probe
 rows remain (`projects` count unchanged, 0 rows titled `rls probe`).
 
-**Still to run:** test E after deploying the app version that selects
-explicit columns and applying `0005_hide_owner_id.sql`. Before 0005, anon
-`select=owner_id` still returns `HTTP 200` (measured).
+### 0005 applied (2026-11-28, after the explicit-columns build was live)
+
+| Test | Expected | Measured |
+|---|---|---|
+| E: anon `select=owner_id` | fails | `HTTP 401` — `42501 permission denied` (was `HTTP 200` before 0005) |
+| Anon `select=*` | fails | `HTTP 401` (includes `owner_id`) |
+| Anon explicit public columns (what the site uses) | works | `HTTP 200`; live /projects shows all three entries |
 
 ```bash
-# E (after 0005): anon can no longer read owner_id — expect HTTP 401, 42501
+# E: anon can no longer read owner_id
 curl -s -w "\nHTTP:%{http_code}\n" "$URL?select=owner_id" -H "apikey: $KEY"
 ```
