@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { errorMessageFor, isLikelyBot, validateContact } from "@/lib/contact";
 
 type Status = "idle" | "sending" | "success" | "error";
-
-const MIN_FILL_SECONDS = 3;
 
 const inputClass =
   "mt-1 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm";
@@ -17,46 +16,34 @@ export default function ContactForm() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot — humans never see it
-  const mountedAt = useRef(0);
+  // When the (empty) form was last shown; the time-trap measures from here.
+  const shownAt = useRef(0);
 
   useEffect(() => {
-    mountedAt.current = Date.now();
+    shownAt.current = Date.now();
   }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
 
-    // Spam protection 1: honeypot. A real person never sees this field, so
-    // anything in it is a bot. Fake success, insert nothing (canonical pattern).
-    if (website.trim().length > 0) {
+    // Validate first so a fast-typing person with a typo gets a real error,
+    // not a fake "sent".
+    const result = validateContact({ name, email, message });
+    if (!result.ok) {
+      setErrorText(result.error);
+      setStatus("error");
+      return;
+    }
+
+    // Spam layers 1 + 2: honeypot and time-trap. Bots get a fake success and
+    // nothing is inserted. Layer 3 (rate limit, CHECKs) lives in the database.
+    if (
+      isLikelyBot({
+        honeypot: website,
+        elapsedMs: Date.now() - shownAt.current,
+      })
+    ) {
       setStatus("success");
-      return;
-    }
-
-    // Spam protection 2: time-trap. Submitting within seconds of page load is
-    // bot behaviour; a real person needs time to type.
-    if (Date.now() - mountedAt.current < MIN_FILL_SECONDS * 1000) {
-      setStatus("success");
-      return;
-    }
-
-    const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
-    const trimmedMessage = message.trim();
-
-    if (trimmedName.length < 2 || trimmedName.length > 100) {
-      setErrorText("Please use a name between 2 and 100 characters.");
-      setStatus("error");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) || trimmedEmail.length > 254) {
-      setErrorText("Please use a valid email address.");
-      setStatus("error");
-      return;
-    }
-    if (trimmedMessage.length < 10 || trimmedMessage.length > 5000) {
-      setErrorText("Messages are 10–5000 characters.");
-      setStatus("error");
       return;
     }
 
@@ -64,14 +51,12 @@ export default function ContactForm() {
     setErrorText(null);
 
     const supabase = createClient();
-    const { error } = await supabase.from("contact_messages").insert({
-      name: trimmedName,
-      email: trimmedEmail,
-      message: trimmedMessage,
-    });
+    const { error } = await supabase
+      .from("contact_messages")
+      .insert(result.value);
 
     if (error) {
-      setErrorText("That didn't go through — please try again, or email me directly.");
+      setErrorText(errorMessageFor(error));
       setStatus("error");
       return;
     }
@@ -81,6 +66,11 @@ export default function ContactForm() {
     setEmail("");
     setMessage("");
     setWebsite("");
+  }
+
+  function sendAnother() {
+    shownAt.current = Date.now();
+    setStatus("idle");
   }
 
   if (status === "success") {
@@ -93,7 +83,7 @@ export default function ContactForm() {
         </p>
         <button
           type="button"
-          onClick={() => setStatus("idle")}
+          onClick={sendAnother}
           className="rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-500"
         >
           Send another
