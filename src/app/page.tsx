@@ -50,8 +50,8 @@ export default function Home() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Skills</h2>
         <p className="text-neutral-400">
-          TypeScript · React · Next.js · Tailwind · SQL — each one backed by a
-          link to evidence on the{" "}
+          TypeScript · React · Next.js · Tailwind · Supabase · SQL · Python —
+          each one backed by a link to evidence on the{" "}
           <Link href="/skills" className="underline hover:text-white">
             skills page
           </Link>

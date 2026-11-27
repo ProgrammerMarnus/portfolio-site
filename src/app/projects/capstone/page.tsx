@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import Image from "next/image";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Case study",
   description:
     "How this portfolio site was built — the problem, my role, the stack (Next.js, TypeScript, Tailwind, Supabase, Vercel), screenshots, and what I would do next.",
-};
+  path: "/projects/capstone",
+});
 
 const shot =
   "mt-4 h-auto w-full rounded-lg border border-neutral-800 bg-neutral-950";
+
+// Screenshots never display wider than the 736px content column.
+const fullWidth = "(min-width: 768px) 736px, 100vw";
+const halfWidth = "(min-width: 768px) 360px, (min-width: 640px) 50vw, 100vw";
 
 const linkBtn =
   "rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-emerald-400 bg-emerald-500";
@@ -106,11 +112,21 @@ export default function CaseStudy() {
           </li>
           <li>
             Writes are enforced at the database level: anonymous visitors can
-            read but cannot insert, update or delete, and a second account
-            cannot write either — RLS policies check the row owner.
+            read but cannot insert, update or delete. Every write policy checks
+            two things — that you own the row, and that your account carries
+            an <code className="font-mono text-neutral-300">owner</code> role
+            only the database can grant — so a second account could not write
+            even if one existed.
           </li>
           <li>
-            Sign-ups are disabled; there is exactly one account (mine).
+            Sign-ups are disabled as well; there is exactly one account (mine).
+          </li>
+          <li>
+            The contact form saves to its own table: anyone can add a message,
+            only the owner role can read or delete them (in an inbox on
+            /admin). Spam is filtered by a honeypot and a time-trap in the
+            browser, and by a rate limit and length/format checks in the
+            database that a script cannot skip.
           </li>
           <li>
             If the database is unreachable the page degrades to an explicit
@@ -128,6 +144,7 @@ export default function CaseStudy() {
             alt="Screenshot of the site's homepage: a dark hero section with my name, role and buttons to the projects and contact pages."
             width={1440}
             height={900}
+            sizes={fullWidth}
             className={shot}
           />
           <figcaption className="mt-2 font-mono text-xs text-neutral-400">
@@ -141,6 +158,7 @@ export default function CaseStudy() {
             alt="Screenshot of the signed-in admin page showing an add-project form and one project entry with edit and delete buttons."
             width={1440}
             height={1051}
+            sizes={fullWidth}
             className={shot}
           />
           <figcaption className="mt-2 font-mono text-xs text-neutral-400">
@@ -148,25 +166,28 @@ export default function CaseStudy() {
           </figcaption>
         </figure>
 
-        <div className="sm:flex sm:gap-4">
-          <figure className="m-0 sm:w-1/2">
+        <div className="sm:flex sm:items-start sm:gap-4">
+          <figure className="m-0 sm:flex-1">
             <Image
               src="/case-study/projects-desktop.png"
               alt="Screenshot of the projects page on desktop showing the capstone card and a project entry."
               width={1440}
               height={900}
+              sizes={halfWidth}
               className={shot}
             />
             <figcaption className="mt-2 font-mono text-xs text-neutral-400">
               /projects desktop.
             </figcaption>
           </figure>
-          <figure className="m-0 mt-4 sm:mt-0 sm:w-1/2">
+          {/* Phone shot kept phone-sized so it doesn't tower over the desktop one. */}
+          <figure className="m-0 mx-auto mt-4 w-full max-w-[220px] sm:mx-0 sm:mt-0 sm:w-[220px] sm:flex-none">
             <Image
               src="/case-study/projects-mobile.png"
               alt="Screenshot of the projects page on a narrow phone-sized viewport, with the same content reflowed into one column."
               width={375}
               height={812}
+              sizes="220px"
               className={shot}
             />
             <figcaption className="mt-2 font-mono text-xs text-neutral-400">
@@ -223,6 +244,15 @@ export default function CaseStudy() {
               </tr>
               <tr>
                 <td className="border-b border-neutral-800/50 py-2 pr-4">
+                  Anonymous read of contact messages
+                </td>
+                <td className="border-b border-neutral-800/50 py-2">
+                  <span className="font-mono">HTTP 401</span> — permission
+                  denied
+                </td>
+              </tr>
+              <tr>
+                <td className="border-b border-neutral-800/50 py-2 pr-4">
                   Owner insert / delete (me, signed in)
                 </td>
                 <td className="border-b border-neutral-800/50 py-2">
@@ -251,7 +281,7 @@ export default function CaseStudy() {
         <h2 className="text-xl font-semibold">Live and repo</h2>
         <div className="flex flex-wrap gap-3">
           <Link href="/" className={linkBtn}>
-            You are already here
+            Live site (you&apos;re on it)
           </Link>
           <a
             href="https://github.com/ProgrammerMarnus/portfolio-site"
@@ -269,7 +299,7 @@ export default function CaseStudy() {
         <ul className="list-disc space-y-1 pl-5 text-neutral-400">
           <li>A dev log backed by another Supabase table, to make the site itself a working product with write paths I don&apos;t own.</li>
           <li>Dark/light toggle with system detection — the theme is currently dark-only by choice.</li>
-          <li>A component test suite and CI so the build gate is mechanical, not manual.</li>
+          <li>Component tests for the admin and contact pages — today CI runs lint, typecheck, unit tests for the contact rules and a production build, but the React components themselves are untested.</li>
           <li>A custom domain and per-project detail pages driven from the same table.</li>
         </ul>
       </section>
