@@ -87,3 +87,57 @@ Lesson recorded: an RLS policy is a filter, not a privilege. The first insert
 probe failed with `42501` until `grant insert on public.contact_messages to
 anon, authenticated` was added — the fix now lives in
 `supabase/0002_contact_messages.sql` (commit `9639304`).
+
+## Hardening (0003, audit 2026-11-28) — to be measured after applying
+
+An audit found two gaps in the policies above:
+
+- `projects` write policies only checked `auth.uid() = owner_id`, and
+  `owner_id` defaults to `auth.uid()` — so *any* signed-in account could
+  insert its own rows onto the public page. Only "sign-ups disabled" stopped
+  it, and the brief says "any signed-in user can write" is not enough.
+- `contact_messages` select/delete used `using (true)` for every
+  authenticated user, not just the owner.
+
+`supabase/0003_owner_only_hardening.sql` adds an `owner` role in
+`app_metadata` (only settable by the service role, never by a user) and
+requires it in every write policy and in the inbox read/delete policies. It
+also adds a database rate limit for the contact form (3 per address per
+10 minutes, 30 per hour site-wide), an email format check, http(s)-only link
+columns. `0005_hide_owner_id.sql` hides `projects.owner_id` from anonymous
+readers (run after deploying the app version that selects explicit columns).
+
+### Measured 2026-11-28 (0003 applied to the live project)
+
+Anonymous visitor, publishable key only, against `/rest/v1`:
+
+| Test | Expected | Measured |
+|---|---|---|
+| A: anon read projects | works | `HTTP 200`, `[{"title":"Web Projects"}]` |
+| B/C/D: anon insert / update / delete | fails | `HTTP 401` — `42501 permission denied` (all three) |
+| Anon read contact messages | fails | `HTTP 401` — `42501` |
+| Contact message with a malformed email | fails | `HTTP 400` — `23514` violates `contact_email_format` |
+| F: 4 messages from one address in a row | 4th fails | `HTTP 201`, `201`, `201`, then `HTTP 400` — `P0001 rate_limited` |
+
+Signed-in sessions that the REST API can't produce while sign-ups are
+disabled, simulated in the SQL editor with `set role authenticated` and
+`request.jwt.claims` (each probe insert ran in a sub-block and was rolled
+back):
+
+| Session | Insert project | Read inbox |
+|---|---|---|
+| Owner's user id, **no** `owner` role (= any second account) | rejected — `new row violates row-level security policy` | 0 rows visible |
+| Different user id claiming the role, writing the owner's row | rejected — RLS policy | — |
+| Real owner (user id + `owner` role) | allowed (rolled back) | all rows visible |
+
+Cleanup: the 3 rate-limit test messages were deleted afterwards; no probe
+rows remain (`projects` count unchanged, 0 rows titled `rls probe`).
+
+**Still to run:** test E after deploying the app version that selects
+explicit columns and applying `0005_hide_owner_id.sql`. Before 0005, anon
+`select=owner_id` still returns `HTTP 200` (measured).
+
+```bash
+# E (after 0005): anon can no longer read owner_id — expect HTTP 401, 42501
+curl -s -w "\nHTTP:%{http_code}\n" "$URL?select=owner_id" -H "apikey: $KEY"
+```

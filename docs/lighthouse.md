@@ -49,3 +49,27 @@ the same pass (lint warnings; proper sizing and lazy loading).
 - Verified rendered output: `og:title`, `og:description`, `og:url`,
   `og:image` (1440×900) and `robots.txt`/`sitemap.xml` all served correctly
   from the production build.
+
+## Re-run after the audit fixes — 2026-11-28
+
+Same method (local production build, Next.js 16.4.6, Lighthouse 12, headless
+Chromium, mobile preset), now covering all seven public pages:
+
+| Page | Accessibility | SEO |
+|------|---------------|-----|
+| `/` | 100 | 100 |
+| `/about` | 100 | 100 |
+| `/projects` | 100 | 100 |
+| `/projects/capstone` | 100 | 100 |
+| `/skills` | 100 | 100 |
+| `/contact` | 100 | 100 |
+| `/cv` | 100 | 100 |
+
+Screenshot of the scores: [lighthouse-scores.png](lighthouse-scores.png)
+
+![Lighthouse Accessibility and SEO scores of 100 on all seven pages](lighthouse-scores.png)
+
+No audit failed. Changes since the W36 run that Lighthouse would see: a
+skip-to-content link, `aria-current` on the active nav link, a visible
+`:focus-visible` outline, `color-scheme: dark`, per-page canonical URLs and
+Open Graph tags, and `/admin` marked `noindex`.
