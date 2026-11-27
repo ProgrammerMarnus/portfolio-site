@@ -145,3 +145,16 @@ rows remain (`projects` count unchanged, 0 rows titled `rls probe`).
 # E: anon can no longer read owner_id
 curl -s -w "\nHTTP:%{http_code}\n" "$URL?select=owner_id" -H "apikey: $KEY"
 ```
+
+### Live end-to-end after deploy (2026-11-28)
+
+Real browser, production site, owner signed in at /admin:
+
+| Step | Result |
+|---|---|
+| Owner sign-in | works; projects list and inbox load |
+| Owner edits a project (save unchanged) | saved — no "nothing was saved" or RLS error |
+| Visitor sends a message on /contact | "Message sent"; row present in `contact_messages` |
+| Message appears in the /admin inbox | yes, `Inbox (1)` |
+| Owner deletes it from the inbox | `Inbox (0)`; row gone |
+| Sign out | password field cleared |
