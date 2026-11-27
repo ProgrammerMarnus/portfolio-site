@@ -6,12 +6,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Run on all paths except static assets:
-     * - _next/static, _next/image (build assets)
-     * - favicon.ico and common image extensions
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  // Only /admin holds a signed-in session. Public pages, the sitemap, robots
+  // and the CV PDF don't need a token refresh on every request.
+  matcher: ["/admin/:path*"],
 };

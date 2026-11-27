@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
-};
+  description:
+    "Who Marnus du Toit is: an IT Programming student in Roodepoort, CompTIA and Certiport certified, looking for a junior developer role.",
+  path: "/about",
+});
 
 export default function About() {
   return (

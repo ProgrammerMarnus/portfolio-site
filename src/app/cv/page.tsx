@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "CV",
-};
+  description:
+    "Download the one-page CV of Marnus du Toit: certifications, Certiport exams and IT Programming studies.",
+  path: "/cv",
+});
 
 const highlights = [
   "CompTIA A+ ce and Network+ ce (active to late 2028), plus IT Fundamentals (ITF+)",
