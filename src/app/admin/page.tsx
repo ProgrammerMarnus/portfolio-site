@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import Messages from "./messages";
 
 type Project = {
   id: string;
@@ -11,6 +12,7 @@ type Project = {
   live_url: string | null;
   repo_url: string | null;
   image_url: string | null;
+  case_study_url: string | null;
   sort_order: number;
 };
 
@@ -20,7 +22,9 @@ type FormState = {
   live_url: string;
   repo_url: string;
   image_url: string;
-  sort_order: number;
+  case_study_url: string;
+  // Kept as text so the field can be cleared or start with "-" while typing.
+  sort_order: string;
 };
 
 const emptyForm: FormState = {
@@ -29,8 +33,12 @@ const emptyForm: FormState = {
   live_url: "",
   repo_url: "",
   image_url: "",
-  sort_order: 0,
+  case_study_url: "",
+  sort_order: "0",
 };
+
+const PROJECT_COLUMNS =
+  "id, title, summary, live_url, repo_url, image_url, case_study_url, sort_order";
 
 const inputClass =
   "mt-1 w-full rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm";
@@ -50,7 +58,7 @@ export default function AdminPage() {
     const supabase = createClient();
     const { data, error } = await supabase
       .from("projects")
-      .select("*")
+      .select(PROJECT_COLUMNS)
       .order("sort_order")
       .order("created_at");
     if (error) setError(error.message);
@@ -68,7 +76,9 @@ export default function AdminPage() {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
-      if (session) void loadProjects();
+      // Supabase advises against calling the client inside this callback
+      // (it holds an auth lock); defer the fetch to the next tick.
+      if (session) setTimeout(() => void loadProjects(), 0);
     });
     return () => sub.subscription.unsubscribe();
   }, [loadProjects]);
@@ -87,10 +97,16 @@ export default function AdminPage() {
   }
 
   async function signOut() {
-    await createClient().auth.signOut();
+    const { error } = await createClient().auth.signOut();
+    if (error) {
+      setError(error.message);
+      return;
+    }
     setProjects([]);
     setForm(emptyForm);
     setEditingId(null);
+    setPassword("");
+    setError(null);
   }
 
   function startEdit(p: Project) {
@@ -101,7 +117,8 @@ export default function AdminPage() {
       live_url: p.live_url ?? "",
       repo_url: p.repo_url ?? "",
       image_url: p.image_url ?? "",
-      sort_order: p.sort_order,
+      case_study_url: p.case_study_url ?? "",
+      sort_order: String(p.sort_order),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -109,6 +126,11 @@ export default function AdminPage() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const sortOrder = Number(form.sort_order);
+    if (!Number.isInteger(sortOrder)) {
+      setError("Sort order must be a whole number.");
+      return;
+    }
     setSaving(true);
     const supabase = createClient();
     const payload = {
@@ -117,14 +139,27 @@ export default function AdminPage() {
       live_url: form.live_url.trim() || null,
       repo_url: form.repo_url.trim() || null,
       image_url: form.image_url.trim() || null,
-      sort_order: form.sort_order,
+      case_study_url: form.case_study_url.trim() || null,
+      sort_order: sortOrder,
     };
-    const { error } = editingId
-      ? await supabase.from("projects").update(payload).eq("id", editingId)
-      : await supabase.from("projects").insert(payload);
+    // .select() returns the affected rows. RLS filters silently, so an update
+    // that matched nothing comes back with no error — check the row count.
+    const { data, error } = editingId
+      ? await supabase
+          .from("projects")
+          .update(payload)
+          .eq("id", editingId)
+          .select("id")
+      : await supabase.from("projects").insert(payload).select("id");
     setSaving(false);
     if (error) {
       setError(error.message);
+      return;
+    }
+    if (!data?.length) {
+      setError(
+        "Nothing was saved — the project may have been deleted, or this account is not the owner.",
+      );
       return;
     }
     setForm(emptyForm);
@@ -132,12 +167,30 @@ export default function AdminPage() {
     await loadProjects();
   }
 
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm);
+  }
+
   async function remove(id: string) {
     if (!window.confirm("Delete this project?")) return;
+    setError(null);
     const supabase = createClient();
-    const { error } = await supabase.from("projects").delete().eq("id", id);
-    if (error) setError(error.message);
-    else await loadProjects();
+    const { data, error } = await supabase
+      .from("projects")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    if (!data?.length) {
+      setError("Nothing was deleted — this account may not be the owner.");
+      return;
+    }
+    if (id === editingId) cancelEdit();
+    await loadProjects();
   }
 
   if (checking) {
@@ -183,7 +236,11 @@ export default function AdminPage() {
               className={inputClass}
             />
           </div>
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && (
+            <p className="text-sm text-red-400" role="alert">
+              {error}
+            </p>
+          )}
           <button
             type="submit"
             disabled={saving}
@@ -207,6 +264,7 @@ export default function AdminPage() {
           </p>
         </div>
         <button
+          type="button"
           onClick={signOut}
           className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:border-neutral-500"
         >
@@ -275,11 +333,11 @@ export default function AdminPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="image_url" className="block text-sm text-neutral-300">
-              Image URL
+              Screenshot (path like /projects/x.png, or https URL)
             </label>
             <input
               id="image_url"
-              type="url"
+              type="text"
               value={form.image_url}
               onChange={(e) => setForm({ ...form, image_url: e.target.value })}
               className={inputClass}
@@ -293,14 +351,31 @@ export default function AdminPage() {
               id="sort_order"
               type="number"
               value={form.sort_order}
-              onChange={(e) =>
-                setForm({ ...form, sort_order: Number(e.target.value) || 0 })
-              }
+              inputMode="numeric"
+              step={1}
+              onChange={(e) => setForm({ ...form, sort_order: e.target.value })}
               className={inputClass}
             />
           </div>
         </div>
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        <div>
+          <label htmlFor="case_study_url" className="block text-sm text-neutral-300">
+            Case study page (optional, e.g. /projects/capstone)
+          </label>
+          <input
+            id="case_study_url"
+            type="text"
+            pattern="/[^/].*"
+            value={form.case_study_url}
+            onChange={(e) => setForm({ ...form, case_study_url: e.target.value })}
+            className={inputClass}
+          />
+        </div>
+        {error && (
+          <p className="text-sm text-red-400" role="alert">
+            {error}
+          </p>
+        )}
         <div className="flex gap-3">
           <button
             type="submit"
@@ -312,10 +387,7 @@ export default function AdminPage() {
           {editingId && (
             <button
               type="button"
-              onClick={() => {
-                setEditingId(null);
-                setForm(emptyForm);
-              }}
+              onClick={cancelEdit}
               className="rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-500"
             >
               Cancel
@@ -344,12 +416,14 @@ export default function AdminPage() {
             </div>
             <div className="flex gap-2 text-sm">
               <button
+                type="button"
                 onClick={() => startEdit(p)}
                 className="rounded-md border border-neutral-700 px-3 py-1.5 hover:border-neutral-500"
               >
                 Edit
               </button>
               <button
+                type="button"
                 onClick={() => remove(p.id)}
                 className="rounded-md border border-red-900/60 px-3 py-1.5 text-red-400 hover:border-red-700"
               >
@@ -359,6 +433,8 @@ export default function AdminPage() {
           </article>
         ))}
       </div>
+
+      <Messages />
     </div>
   );
 }
