@@ -158,3 +158,20 @@ Real browser, production site, owner signed in at /admin:
 | Message appears in the /admin inbox | yes, `Inbox (1)` |
 | Owner deletes it from the inbox | `Inbox (0)`; row gone |
 | Sign out | password field cleared |
+
+### 0006 applied (2026-11-28): rate-limit backdating closed
+
+Found in the final audit: anon could send its own `created_at`
+(`2000-01-01`), so the rate limit never counted those rows — 5 inserts from
+one address all returned `HTTP 201`. 0006 limits the anon/authenticated
+insert grant to `name, email, message` and makes the trigger set
+`created_at = now()`.
+
+| Test | Expected | Measured |
+|---|---|---|
+| Before 0006: 5 backdated inserts, same address | 4th rejected | all 5 `HTTP 201` (the bug) |
+| After: insert with `created_at` | fails | `HTTP 401` — `42501 permission denied` |
+| After: 4 normal inserts, same address | 3 ok, 4th rejected | 3 × `HTTP 201`, then `HTTP 400` — `P0001 rate_limited` |
+| Insert grant (information_schema) | name, email, message only | `anon: email,message,name`; `authenticated: email,message,name` |
+
+Cleanup: all 8 test rows deleted by exact test email; `contact_messages` = 0 rows.

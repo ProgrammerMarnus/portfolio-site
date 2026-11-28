@@ -28,6 +28,7 @@ cp .env.example .env.local   # fill in the two Supabase values
    - `0003_owner_only_hardening.sql` — non-destructive. Gives the owner account an `owner` role in `app_metadata` and requires it for every project write and for reading/deleting contact messages; adds a contact-form rate limit and link/email format checks. **Edit the owner email near the top first** if you are not me.
    - `0004_seed_projects.sql` — optional starter project entries (same email note).
    - `0005_hide_owner_id.sql` — hides `projects.owner_id` from anonymous readers. On an existing deployment, run it only after the current app version is live (older builds select `*`).
+   - `0006_rate_limit_timestamps.sql` — non-destructive. Visitors may only send name, email and message, and the database stamps `created_at` itself, so a script cannot backdate messages to slip past the rate limit. Also indexes `projects.owner_id`.
 3. Sign in at `/admin` (sign out and back in after running 0003, so the session picks up the role).
 
 Measured RLS tests: [docs/rls-evidence.md](docs/rls-evidence.md).
@@ -81,6 +82,8 @@ A 3-minute video walkthrough of the live site is part of the final submission (W
 - No email notification for new contact messages — they are read in the `/admin` inbox.
 - Dark theme only (no light-mode toggle).
 - The site lives on a `vercel.app` URL, not a custom domain.
+- The site-wide cap (30 messages per hour) means someone sending from many addresses could block the form for up to an hour. Accepted for a personal site; a per-IP limit would need an Edge function or a captcha.
+- Supabase's leaked-password protection is off (a paid-plan feature). Sign-ups are disabled, so the only account is the admin's.
 
 ## AI disclosure
 
@@ -88,4 +91,4 @@ This project was built with help from AI coding tools, as permitted by the proje
 
 ## Progress
 
-Built across weekly milestones: plan & skeleton (W32) → Supabase + admin + RLS proof (W33) → **capstone case study at [/projects/capstone](https://portfolio-site-beta-rosy-22.vercel.app/projects/capstone) (W34)** → **working contact form saving to Supabase with spam protection, [CV download](https://portfolio-site-beta-rosy-22.vercel.app/cv), about-page rewrite (W35)** → **SEO: OpenGraph metadata, sitemap, robots.txt, [Lighthouse a11y/SEO 100 across pages](docs/lighthouse.md) (W36)** → video walkthrough script + final README (W37) → final submission. Details in [docs/plan.md](docs/plan.md).
+Built across weekly milestones: plan & skeleton (W32) → Supabase + admin + RLS proof (W33) → **capstone case study at [/projects/capstone](https://portfolio-site-beta-rosy-22.vercel.app/projects/capstone) (W34)** → **working contact form saving to Supabase with spam protection, [CV download](https://portfolio-site-beta-rosy-22.vercel.app/cv), about-page rewrite (W35)** → **SEO: OpenGraph metadata, sitemap, robots.txt, [Lighthouse a11y/SEO 100 across pages](docs/lighthouse.md) (W36)** → video walkthrough script + final README (W37) → **final audit (W38): owner-only RLS hardening, admin inbox, rate-limit backdating fix, tests + CI, custom 404** → final submission. Details in [docs/plan.md](docs/plan.md).

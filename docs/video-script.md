@@ -63,8 +63,7 @@ read word-for-word — the timings are a guide.
 
 ## Before recording
 
-- [ ] Test project deleted, table empty
+- [ ] No leftover test rows: /projects shows only the real entries, /admin inbox has no test messages (do NOT empty the projects table)
 - [ ] Close other tabs, hide bookmarks bar
 - [ ] Browser at 100% zoom, window 1920×1080
-- [ ] LinkedIn URL swapped in (footer) if profile is live
 - [ ] One dry run with a timer

@@ -170,7 +170,7 @@ export default function CaseStudy() {
           <figure className="m-0 sm:flex-1">
             <Image
               src="/case-study/projects-desktop.png"
-              alt="Screenshot of the projects page on desktop showing the capstone card and a project entry."
+              alt="Screenshot of the projects page on desktop showing the capstone entry with its screenshot, description and links."
               width={1440}
               height={900}
               sizes={halfWidth}

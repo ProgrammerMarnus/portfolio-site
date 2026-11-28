@@ -21,7 +21,7 @@ Full-Stack Developer worth talking to, and prove it with a real case study.
 Dark, modern, content-first. One accent colour, generous whitespace,
 mobile-first. No template — layout is drawn from my own wireframes.
 
-## Content decisions (open)
+## Content decisions
 
-- Capstone case study: not chosen yet (decide before W34).
+- Capstone case study: this site itself (decided W34) — see /projects/capstone.
 - Copy: written in my own words, iterated as the build grows.
