@@ -1,69 +1,119 @@
-# 3-minute video walkthrough script — W37
+# 3-minute video walkthrough script — W37 / final submission
 
-Target: one take, screen + voice, 3 minutes. Record the **deployed site**
-(https://portfolio-site-beta-rosy-22.vercel.app), not localhost. Suggested
-recorder: OBS or a browser tab recorder at 1080p. Read naturally, don't
-read word-for-word — the timings are a guide.
+The brief asks for: **who you are, the site tour, the capstone case study,
+and how Supabase is used (auth, RLS)**, about 3 minutes, shared as a link
+(an unlisted video is fine). No webcam needed: this is a **screen recording
+with voice only**.
 
-## 0:00–0:20 — Hook (home page, top)
+- Record the **deployed site** (https://portfolio-site-beta-rosy-22.vercel.app), not localhost.
+- Recorder: OBS Studio or SimpleScreenRecorder, 1080p, microphone on, system audio off.
+- Speak naturally; don't read word for word. The timings are a guide and add up to 3:00.
+- Lines in *italics* are what to do on screen; `>` lines are what to say.
 
-> Hi, I'm Marnus, a full-stack developer. This is my portfolio — built with
-> Next.js, TypeScript, Tailwind and Supabase, deployed on Vercel. In the
-> next three minutes I'll show you what's on it and what's under the hood.
+## 0:00–0:25 — Who I am (home page)
 
-*Scroll slowly through the home page. Pause on the featured case study.*
+*Start on the home page, at the top. Don't scroll yet.*
 
-## 0:20–0:50 — About + Skills
+> Hi, I'm Marnus du Toit, an IT Programming student looking for a junior
+> developer role or internship, building web apps with Next.js, TypeScript
+> and Supabase. This is my portfolio — I built it myself, it's live on
+> Vercel and the code is public. I'll show you the site, my capstone case
+> study, and how Supabase handles logins and security underneath it.
 
-*Click About.*
+*Scroll slowly down the home page, past the featured case study and the skills line.*
 
-> A bit about me and how I work. What matters more for this video is the
-> evidence — so let's look at Skills.
+## 0:25–0:55 — Site tour: About, Skills, CV
+
+*Click About. Scroll once.*
+
+> The About page covers where I come from — the IT technical stream and my
+> certifications — and the role I'm looking for.
 
 *Click Skills.*
 
-> Every skill here links to where I actually used it — a repo, a page on
-> this site, or the case study. No skill list without proof.
+> On the Skills page every skill links to evidence — a repo, a page on this
+> site, or a live app — so nothing here is just a claim.
 
-## 0:50–1:40 — Projects + capstone case study
+*Hover one or two evidence links (don't open them). Click CV.*
 
-*Click Projects.*
+> And my CV is one click away as a download.
 
-> Projects are stored in Supabase and rendered server-side — nothing on
-> this page is hard-coded.
+## 0:55–1:35 — Projects and the capstone case study
 
-*Click into the capstone case study.*
+*Click Projects. Scroll through the three entries.*
 
-> This is the deep dive: the problem, the decisions, screenshots of the
-> real running app, and what I'd do differently. It's the closest thing to
-> reading my code without reading my code.
+> The projects aren't hard-coded: they're rows in a Supabase table, read on
+> the server, each with a screenshot and links to the live app and the repo.
 
-## 1:40–2:25 — The full-stack bit: admin, auth, RLS
+*Click "Read the case study →" on the capstone entry. Scroll through it at a steady pace, pausing on the security table.*
 
-*Navigate to /admin (show the sign-in gate).*
+> My capstone is this site itself, so the case study is the deep dive: the
+> problem, the stack, the decisions, screenshots and what I'd do next. In
+> this table every security rule is backed by a real test against the live
+> database, with the result it returned.
 
-> Behind this page is the full-stack part. Sign in with Supabase Auth, and
-> I can add, edit and delete projects — live.
+## 1:35–2:35 — How Supabase is used: auth and RLS
 
-*Add a quick test project, show it appear on /projects, then delete it.*
+*Go to /admin. You are already signed in (see checklist), so the dashboard shows.*
 
-> Security is enforced in the database with row-level security: anonymous
-> visitors can read projects but every write is rejected — I've documented
-> the actual HTTP tests in the repo. Same for the contact form: anyone can
-> submit, only I can read.
+> This is the admin page. It's protected by Supabase Auth — sign-ups are
+> switched off, so mine is the only account.
 
-## 2:25–3:00 — Close (home or contact)
+*In the add form, type a title like "Demo project" and a one-line summary. Save. Open /projects in the same tab to show it, then come back to /admin and delete it. Check /projects no longer shows it.*
 
-*Click Contact, then back to home.*
+> From here I can add, edit and delete projects, and the public page
+> updates straight away.
 
-> The contact form saves straight to Supabase with spam protection, and my
-> CV is downloadable in one click. If you like what you see, the links are
-> right here — GitHub and LinkedIn — and the repo is public. Thanks for
-> watching.
+*Scroll down to the Inbox.*
+
+> Messages from the contact form land in this inbox.
+
+> The security is in the database, not just the page. Row level security
+> means anyone can read projects, but only my account — which has an owner
+> role that users can't give themselves — can change them, and only I can
+> read messages. A visitor's browser can't get around that, because
+> Postgres itself refuses the request.
+
+## 2:35–3:00 — Contact form and close
+
+*Open Contact. Show the form; you don't need to send anything.*
+
+> The contact form saves straight to Supabase. It has spam protection in
+> the browser, plus a rate limit in the database, so a script can't flood
+> it either.
+
+*Go back to the home page and scroll to the footer, then stop on the GitHub and LinkedIn links.*
+
+> Everything's in the public repo — the README has the setup steps and
+> links to the security test results. Thanks for watching.
+
+*Stop the recording.*
 
 ## Before recording
 
-- [ ] No leftover test rows: /projects shows only the real entries, /admin inbox has no test messages (do NOT empty the projects table)
-- [ ] Close other tabs, hide bookmarks bar
+- [ ] Sign in to /admin **before** you start recording, so your password is never typed on screen
+- [ ] No leftover test rows: /projects shows only the 3 real entries; the /admin inbox has no test messages (do NOT empty the projects table)
+- [ ] Close other tabs and notifications; hide the bookmarks bar
 - [ ] Browser at 100% zoom, window 1920×1080
-- [ ] One dry run with a timer
+- [ ] Microphone check: record 10 seconds and play it back
+- [ ] One dry run with a timer (aim for 2:50–3:10)
+
+## After recording
+
+- [ ] If you made a demo project, check /projects again: it must be gone
+- [ ] Upload as an **unlisted** YouTube video (or Google Drive with "anyone with the link can view")
+- [ ] Open the link in a private window to check it plays without signing in
+- [ ] W37 submission: the video link plus a 3–5 sentence reflection on what you would do with another two weeks (draft below)
+- [ ] Final submission:
+  - GitHub field: https://github.com/ProgrammerMarnus/portfolio-site/blob/main/README.md
+  - Text box: live URL, video link, and one line on how you gave repo access (Tristin added as a collaborator)
+
+### Reflection draft (W37) — reword in your own voice
+
+> With another two weeks I would add component tests for the admin and
+> contact pages, so the React code is covered by CI and not only the
+> contact-form rules. I would add an email notification when a new contact
+> message arrives, instead of checking the admin inbox. I would also move
+> the site to a custom domain and give each project its own detail page
+> driven by the same Supabase table. Finally, I would add a light theme
+> with system detection, because the site is dark-only today.
