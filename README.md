@@ -2,6 +2,10 @@
 
 **Live site:** https://portfolio-site-beta-rosy-22.vercel.app/
 
+**Video walkthrough (3 min):** https://drive.google.com/file/d/1xqXGJyx80GVFeP-OA3vt0YwObGY_XKWt/view?usp=sharing
+
+**Repo access:** this repository is public, so it can be read without an invite. I don't have Tristin's GitHub username; send it and I'll add you as a collaborator straight away.
+
 A personal portfolio built to show employers what I can actually ship: real projects, every skill backed by evidence, deployed and measurable.
 
 ## Who this site is for
@@ -66,7 +70,13 @@ No secrets are committed. Credentials live in `.env.local`, which is gitignored 
 
 ## Video walkthrough
 
-A 3-minute video walkthrough of the live site is part of the final submission (W37). It is shared as a private/unlisted link for the marker only, per the project brief; the recording script lives in [docs/video-script.md](docs/video-script.md).
+**Watch:** https://drive.google.com/file/d/1xqXGJyx80GVFeP-OA3vt0YwObGY_XKWt/view?usp=sharing (3:03, shared by link, no sign-in needed).
+
+It covers who I am, a tour of the site, the capstone case study, and how Supabase is used (auth and row level security), recorded on the live site. The script lives in [docs/video-script.md](docs/video-script.md).
+
+### Reflection: what I would do with another two weeks
+
+With another two weeks I would add component tests for the admin and contact pages, so the React code is covered by CI and not only the contact-form rules. I would add an email notification when a new contact message arrives, instead of checking the admin inbox. I would also move the site to a custom domain and give each project its own detail page driven by the same Supabase table. Finally, I would add a light theme with system detection, because the site is dark-only today.
 
 ## Documentation
 
